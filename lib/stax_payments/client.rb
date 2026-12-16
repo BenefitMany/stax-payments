@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative 'client/ach'
 require_relative 'client/customers'
 require_relative 'client/invoices'
 require_relative 'client/payment_methods'
@@ -9,6 +10,7 @@ require_relative 'client/transactions'
 require_relative 'client/webhooks'
 
 require_relative 'model/stax_model'
+require_relative 'model/ach_reject'
 require_relative 'model/customer'
 require_relative 'model/invoice'
 require_relative 'model/payment'
@@ -19,6 +21,7 @@ require_relative 'model/webhook'
 
 module StaxPayments
   class Client
+    include StaxPayments::Client::Ach
     include StaxPayments::Client::Customers
     include StaxPayments::Client::Invoices
     include StaxPayments::Client::PaymentMethods
@@ -95,15 +98,11 @@ module StaxPayments
 
       # Add API version prefix to the URL path
       full_url = "#{API_BASE_URL}#{url_path}"
-      puts "Making request to: #{full_url}"
 
       response = Typhoeus::Request.new(
         full_url,
         request_params
       ).run
-
-      puts "Response code: #{response.code}"
-      puts "Response body: #{response.body}" if response.body
 
       return StaxError.new(response) unless response.success?
 

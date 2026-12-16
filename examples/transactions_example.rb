@@ -21,12 +21,14 @@ puts
 
 # List recent transactions
 puts "Fetching recent transactions..."
-transactions = client.transactions(per_page: 5)
+result = client.transactions(per_page: 5)
 
-if transactions.is_a?(StaxPayments::StaxError)
-  puts "Error fetching transactions: #{transactions.message}"
+if result.is_a?(StaxPayments::StaxError)
+  puts "Error fetching transactions: #{result.message}"
   exit 1
 end
+
+transactions = result[:transactions]
 
 if transactions.empty?
   puts "No transactions found."
@@ -34,8 +36,8 @@ else
   puts "Found #{transactions.length} transactions:"
   transactions.each do |transaction|
     puts "- ID: #{transaction.id}"
-    puts "  Amount: $#{transaction.amount_in_dollars}"
-    puts "  Status: #{transaction.status}"
+    puts "  Total: $#{transaction.total} (#{transaction.ach? ? 'ACH' : 'card'})"
+    puts "  Success: #{transaction.successful?}"
     puts "  Type: #{transaction.type}"
     puts "  Created: #{transaction.created_at}"
     puts
@@ -53,14 +55,14 @@ if transactions.any?
   else
     puts "Transaction Details:"
     puts "- ID: #{transaction.id}"
-    puts "- Amount: $#{transaction.amount_in_dollars}"
+    puts "- Total: $#{transaction.total}"
+    puts "- ACH: #{transaction.ach?}, settled: #{transaction.settled?}, voidable: #{transaction.voidable?}"
     puts "- Currency: #{transaction.currency}"
     puts "- Status: #{transaction.status}"
     puts "- Type: #{transaction.type}"
     puts "- Customer ID: #{transaction.customer_id}"
     puts "- Payment Method ID: #{transaction.payment_method_id}"
-    puts "- Payment Method Type: #{transaction.payment_method_type}"
-    puts "- Description: #{transaction.description}"
+    puts "- Payment Method Type: #{transaction.method}"
     puts "- Created At: #{transaction.created_at}"
     puts "- Updated At: #{transaction.updated_at}"
   end
@@ -79,7 +81,7 @@ else
   puts "Found #{search_results.length} completed transactions:"
   search_results.each do |transaction|
     puts "- ID: #{transaction.id}"
-    puts "  Amount: $#{transaction.amount_in_dollars}"
+    puts "  Total: $#{transaction.total}"
     puts "  Type: #{transaction.type}"
     puts "  Created: #{transaction.created_at}"
     puts
