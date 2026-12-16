@@ -40,11 +40,11 @@ module StaxPayments
     
     # Helper methods for payment method type
     def card?
-      method == 'card'
+      self[:method] == 'card'
     end
     
     def bank?
-      method == 'bank'
+      self[:method] == 'bank'
     end
     
     # Helper method to check if payment method is default

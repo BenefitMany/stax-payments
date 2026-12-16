@@ -142,7 +142,6 @@ module StaxPayments
         end
 
         result = process_request(:post, '/customer', body: args)
-        puts result
         return result if result.is_a?(StaxError)
 
         StaxPayments::Customer.new(result)

@@ -16,5 +16,5 @@ group :development do
   # gem 'rspec', '~> 3.13'
   # gem 'simplecov', '~> 0.22'
   # gem 'vcr', '~> 6.3'
-  # gem 'webmock', '~> 3.24'
+  gem 'webmock', '~> 3.24'
 end

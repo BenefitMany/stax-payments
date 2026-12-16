@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- ACH (bank account) payments:
+  - `create_bank_payment_method` to save a bank account for a customer
+  - `ach_transactions` to list bank (ACH) transactions
+  - `ach_rejects` and the `AchReject` model for returned ACH payments (`GET /query/statement/v3/ach-rejects`)
+- `Transaction` helpers for ACH and settlement: `ach?`, `card?`, `voidable?`, `refundable?`, `settling?`, `batched?`, `settled?`
+- Stax validation errors (`{ field: ["message"] }`) are turned into a readable `StaxError#message`
+
+### Changed
+- **Breaking:** `transactions` now calls `GET /transaction` and returns `{ pagination:, transactions: }` instead of an array
+- `transaction`, `update_transaction` and `void_or_refund_transaction` now use the documented `/transaction/:id` paths
+  and read the unwrapped response; `void_or_refund_transaction` sends `total` as a query parameter
+- **Breaking:** `Transaction` helpers now follow the Stax fields (`total` in dollars, boolean `success`, `is_*` flags).
+  Removed `amount_in_dollars`, `authorization?`, `completed?` and the computed `total_refunded` (the API's own
+  `total_refunded` field is now returned as-is)
+- `charge_payment_method` defaults `pre_auth` to `false`
+- A business bank account may use a one-word company name as `person_name`
+
+### Fixed
+- Validation errors raised `NoMethodError` instead of `StaxError` because `StaxError` only accepted an HTTP response
+- `PaymentMethod#card?`/`#bank?` and the `Transaction` helpers no longer call `Object#method` when `method` is missing
+- The client no longer prints every request URL and response body to stdout
+
 ### Added
 - Added `send_invoice_email` method to send invoices via email with optional CC recipients
 - Added `send_invoice_sms` method to send invoices via SMS with optional custom message

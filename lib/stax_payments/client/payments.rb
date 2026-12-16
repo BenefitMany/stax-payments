@@ -61,7 +61,7 @@ module StaxPayments
       # @option args [String] :payment_method_id (required) The ID of the payment method to charge
       # @option args [Float, String] :total (required) The amount to charge in dollars and cents (min: 0.01)
       # @option args [Hash] :meta (required) Metadata about the charge
-      # @option args [Boolean] :pre_auth Whether to create a pre-authorization (default: false)
+      # @option args [Boolean] :pre_auth Whether to create a pre-authorization (default: false; must be false for bank/ACH)
       # @option args [String] :invoice_id Optional. The ID of an invoice to associate with this charge
       # @option args [String] :currency Optional. The currency to use (default: "USD")
       # @option args [String] :idempotency_id Optional. A unique string identifier to prevent duplicate charges (max 255 characters)
@@ -114,6 +114,10 @@ module StaxPayments
       #     channel: 'web-application'
       #   })
       def charge_payment_method(args = {})
+        # Stax requires pre_auth. Default to a normal charge; ACH (bank) payment methods
+        # cannot be pre-authorized.
+        args = { pre_auth: false }.merge(args)
+
         # Validate required parameters
         validate_charge_params(args)
 
@@ -123,7 +127,7 @@ module StaxPayments
         StaxPayments::Transaction.new(result)
       end
 
-      # Verify a payment method
+      # Verify a payment method (cards only; Stax does not support verifying ACH/bank payment methods)
       # @param args [Hash] Verification details
       # @option args [String] :payment_method_id (required) The ID of the payment method to verify
       # @option args [Float, String] :total (required) The amount to charge for verification (min: 0.01)

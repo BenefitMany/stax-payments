@@ -141,7 +141,7 @@ module StaxPayments
       # @param args [Hash] Payment method details
       # @option args [String] :customer_id (required) The ID of the customer to associate with this payment method
       # @option args [String] :method (required) The type of payment method ('card' or 'bank')
-      # @option args [String] :person_name (required) Account holder first and last name (must include 2 names separated by a space)
+      # @option args [String] :person_name (required) Account holder first and last name (2 names separated by a space), or the company name when bank_holder_type is 'business'
       # @option args [String] :card_number (required for cards) The card number
       # @option args [String] :card_cvv (optional for cards) The card CVV
       # @option args [String] :card_exp (required for cards) 4 digit expiration (e.g., "0427" for April 2027)
@@ -313,11 +313,7 @@ module StaxPayments
           raise StaxError, 'The person_name field is required'
         end
 
-        # Validate person_name format (must include first and last name)
-        name_parts = args[:person_name].to_s.split(' ')
-        if name_parts.length < 2 || name_parts[0].empty? || name_parts[1].empty?
-          raise StaxError, 'The person_name must include first and last name separated by a space'
-        end
+        validate_person_name(args[:person_name], args[:bank_holder_type])
 
         # Check required fields for card payment methods
         if args[:method] == 'card'
@@ -377,17 +373,24 @@ module StaxPayments
         end
       end
 
+      # Validate the account holder name. A person needs a first and last name; a business
+      # bank account may use the company name, which can be a single word.
+      # @raise [StaxError] If the name is blank, or a personal name is missing a last name
+      def validate_person_name(person_name, bank_holder_type = nil)
+        name = person_name.to_s.strip
+        raise StaxError, 'The person_name must not be blank' if name.empty?
+        return if bank_holder_type == 'business'
+
+        if name.split(/\s+/).length < 2
+          raise StaxError, 'The person_name must include first and last name separated by a space'
+        end
+      end
+
       # Validate update payment method parameters
       # @param args [Hash] Payment method update parameters to validate
       # @raise [StaxError] If any parameters are invalid
       def validate_update_payment_method_params(args)
-        # Validate person_name format if provided (must include first and last name)
-        if args[:person_name]
-          name_parts = args[:person_name].to_s.split(' ')
-          if name_parts.length < 2 || name_parts[0].empty? || name_parts[1].empty?
-            raise StaxError, 'The person_name must include first and last name separated by a space'
-          end
-        end
+        validate_person_name(args[:person_name], args[:bank_holder_type]) if args[:person_name]
 
         # Validate card_last_four if provided (must be numeric and max 4 digits)
         if args[:card_last_four]
